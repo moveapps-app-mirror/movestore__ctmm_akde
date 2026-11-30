@@ -3,7 +3,7 @@ library(ctmm)
 library(sf)
 library(leaflet)
 
-rFunction <- function(data, isopleth_levels) {
+rFunction <- function(data, isopleth_levels, show_error = TRUE) {
   lvls <- parse_levels(isopleth_levels)
 
   models <- data[[1]]
@@ -72,7 +72,7 @@ rFunction <- function(data, isopleth_levels) {
   write.csv(areas, appArtifactPath("akde_summary.csv"), row.names = FALSE)
 
   logger.info("Writing plots (akde_plots.pdf)")
-  write_pdf(appArtifactPath("akde_plots.pdf"), telemetry, hr, lvls)
+  write_pdf(appArtifactPath("akde_plots.pdf"), telemetry, hr, lvls, show_error)
 
   logger.info("Writing interactive map (akde_map.html)")
   write_map(appArtifactPath("akde_map.html"), contours, hr, lvls)
@@ -313,7 +313,7 @@ animal_legend <- function(ids, cols) {
 # PDF summary artifact. One page per isopleth with all animals together,
 # then individual animal pages with all isopleths overlaid onto the single
 # home range density gradient.
-write_pdf <- function(file, telemetry, hr, levels) {
+write_pdf <- function(file, telemetry, hr, levels, show_error = TRUE) {
   animal_cols <- animal_colors(length(hr))
   plot_mar <- c(5.1, 4.1, 4.1, 2.1)
 
@@ -323,11 +323,15 @@ write_pdf <- function(file, telemetry, hr, levels) {
 
   for (level in levels) {
     par(mar = plot_mar)
-    plot(telemetry, UD = hr, level.UD = level,
+    plot(telemetry,
+         UD = hr,
+         level.UD = level,
          col = grDevices::adjustcolor(animal_cols, alpha.f = 0.4),
          col.UD = grDevices::adjustcolor(animal_cols, alpha.f = 0.8),
          col.level = animal_cols,
-         col.grid = NA)
+         col.grid = NA,
+         error = show_error,
+         pch = 20)
     title(paste0("All animals: ", level * 100, "% home range"))
     animal_legend(names(hr), animal_cols)
   }
@@ -340,7 +344,7 @@ write_pdf <- function(file, telemetry, hr, levels) {
     # single level draws the circles as in any standard ctmm plot.
     plot(telemetry[[id]], UD = hr[[id]], level.UD = levels, col = NA, error = FALSE,
          col.UD = "grey45", col.level = contour_colors(length(levels)), lwd.level = 2)
-    plot(telemetry[[id]], col = "black", add = TRUE)
+    plot(telemetry[[id]], col = "black", error = show_error, pch = 20, add = TRUE)
     title(id)
     area_legend(hr[[id]], levels)
   }

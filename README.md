@@ -79,7 +79,10 @@ home range and 95% confidence interval contours for each of the requested
 isopleth levels.
 
 `akde_plots.pdf`: static plots of the home ranges, including an overall plot
-with all animals as well as plots for each animal individually.
+with all animals as well as plots for each animal individually. If **Show
+location error in plots** is checked, then points will be sized relative to
+their location error (if the data contain location error information).
+Otherwise, points will be drawn a single consistent size.
 
 `akde_summary.csv`: the estimated home range area (and 95% confidence interval)
 of each animal at each isopleth level. It contains the following columns:
@@ -117,6 +120,13 @@ area in which the animal has the given probability of being present. For
 instance, 0.95 would represent the area within which there is a 95% probability
 that the animal will be present. By default, uses `0.5, 0.95` to calculate the
 50% and 95% coverage levels.
+
+**Show location error in plots (`show_error`):** If checked, each location in
+`akde_plots.pdf` is drawn as a circle sized relative to its location error.
+This only has an effect if the tracking data contain location error information.
+Uncheck to draw plain points instead, which can make the home range contours
+easier to see when the error circles are large. By default location error is
+shown, if available.
 
 ### Changes in output data
 The App adds the aKDE UD of each animal to the input data (see
